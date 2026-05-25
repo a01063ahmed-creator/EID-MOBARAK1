@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmed | حكايتنا والعيد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Dancing+Script:wght@700&family=Amiri:ital,wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff4d6d; --accent: #8ecae6; --dark: #0a0908; --card-bg: rgba(255, 255, 255, 0.04); }
+        body, html { margin: 0; padding: 0; background-color: var(--dark); font-family: 'Cairo', sans-serif; color: white; overflow-x: hidden; scroll-behavior: smooth; }
+        
+        /* --- شاشة الدخول بالرمز السرّي --- */
+        #login-gate {
+            position: fixed; inset: 0; background: var(--dark); z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; transition: 1s ease;
+        }
+        .gate-card { background: var(--card-bg); padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); text-align: center; backdrop-filter: blur(10px); width: 300px; }
+        .gate-card h2 { margin: 0 0 10px 0; font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--primary); }
+        .gate-card p { font-size: 0.9rem; color: #bbb; margin-bottom: 20px; }
+        input { width: 90%; padding: 12px; margin-bottom: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 15px; color: white; text-align: center; font-size: 1.1rem; outline: none; }
+        .gate-btn { width: 100%; padding: 12px; background: linear-gradient(45deg, #ffb3c1, var(--primary)); border: none; border-radius: 25px; color: white; font-weight: bold; cursor: pointer; font-size: 1rem; }
+
+        /* --- المحتوى الرئيسي --- */
+        #main-content { display: none; padding: 20px; text-align: center; }
+        .intro-text { font-size: 2.2rem; color: var(--primary); font-weight: bold; margin: 25px 0; animation: pulse 2s infinite; font-family: 'Amiri', serif; }
+        
+        .couple-frame {
+            display: flex; justify-content: center; align-items: center; gap: 25px; 
+            max-width: 550px; margin: 30px auto; padding: 25px;
+            background: linear-gradient(135deg, rgba(255,77,109,0.15), rgba(142,202,230,0.15));
+            border: 3px double var(--primary); border-radius: 30px; box-shadow: 0 0 25px rgba(255,77,109,0.25);
+        }
+        .couple-frame img { width: 135px; height: 135px; border-radius: 50%; object-fit: cover; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .frame-center { font-size: 1.4rem; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 20px; font-weight: bold; min-width: 100px; }
+
+        .timer-section { margin: 50px auto; max-width: 500px; background: var(--card-bg); padding: 25px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); }
+        .timer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
+        .time-box { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 15px; border: 1px solid rgba(255,77,109,0.2); }
+        .time-box span { display: block; }
+        .num { font-size: 2.2rem; font-weight: bold; color: var(--accent); }
+        .lbl { font-size: 0.9rem; color: #ffb3c1; }
+
+        .video-wrapper { max-width: 600px; margin: 40px auto; background: #000; border-radius: 25px; overflow: hidden; border: 2px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        video { width: 100%; display: block; }
+
+        .story-section { max-width: 600px; margin: 50px auto; background: rgba(15, 15, 15, 0.95); border-radius: 30px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
+        .story-header { background: linear-gradient(to left, rgba(255,77,109,0.2), transparent); padding: 20px; font-weight: bold; font-size: 1.3rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--primary); }
+        .story-body { height: 400px; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
+        
+        .story-line { display: flex; flex-direction: column; max-width: 80%; padding: 14px 18px; border-radius: 22px; line-height: 1.6; font-size: 1rem; opacity: 0; transform: translateY(15px); transition: 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .story-line.ahmed { align-self: flex-start; background: rgba(255,255,255,0.05); color: #fff; border-bottom-right-radius: 4px; text-align: right; border-right: 4px solid var(--accent); }
+        .story-line.logy { align-self: flex-end; background: rgba(255, 77, 109, 0.15); color: #ffe3e8; border-bottom-left-radius: 4px; text-align: right; border-right: 4px solid var(--primary); }
+        .story-line .sender-name { font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; opacity: 0.7; }
+        .story-line.ahmed .sender-name { color: var(--accent); }
+        .story-line.logy .sender-name { color: var(--primary); }
+        .story-line.show { opacity: 1; transform: translateY(0); }
+
+        #final-love-message { display: none; background: linear-gradient(135deg, rgba(255,77,109,0.2), rgba(0,0,0,0.6)); margin: 25px; padding: 25px; border-radius: 20px; border: 1px dashed var(--primary); font-size: 1.15rem; line-height: 1.8; color: #fff; text-align: center; font-weight: 600; }
+
+        .next-page-btn { display: none; margin: 30px auto; padding: 15px 40px; background: linear-gradient(45deg, var(--primary), #ff758f); border: none; border-radius: 50px; color: white; font-size: 1.2rem; font-weight: bold; cursor: pointer; box-shadow: 0 5px 20px rgba(255, 77, 109, 0.4); animation: pulse 2s infinite; }
+
+        /* --- صفحة رسالة العيد المخصصة الكاملة --- */
+        #eid-page { display: none; position: fixed; inset: 0; background: #0c0a0c; z-index: 5000; padding: 30px; overflow-y: auto; text-align: center; box-sizing: border-box; }
+        .eid-scroll-container { max-width: 650px; margin: 0 auto; background: rgba(20, 16, 17, 0.95); border: 1px solid rgba(255, 77, 109, 0.15); border-radius: 30px; padding: 35px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); text-align: right; position: relative; }
+        .eid-title { text-align: center; font-family: 'Amiri', serif; font-size: 2.5rem; color: #ffb3c1; margin-bottom: 30px; text-shadow: 0 0 10px rgba(255,77,109,0.3); border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 15px; }
+        
+        #typing-box { font-size: 1.15rem; line-height: 2; color: #f0e6e8; white-space: pre-wrap; font-family: 'Cairo', sans-serif; text-align: justify; text-justify: inter-word; }
+        .cursor { display: inline-block; width: 3px; height: 1.2rem; background-color: var(--primary); margin-right: 3px; animation: blink 0.8s infinite; vertical-align: middle; }
+
+        .eidiya-section { margin: 50px auto; max-width: 400px; }
+        .gift-box { position: relative; width: 100%; border-radius: 20px; overflow: hidden; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+        .gift-img { width: 100%; height: auto; display: block; filter: blur(25px); transition: filter 0.6s ease; }
+        .gift-img.clear { filter: blur(0); }
+        .gift-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.1rem; transition: 0.5s; }
+        .gift-overlay.hide { opacity: 0; pointer-events: none; }
+
+        .love-note { position: fixed; bottom: 20px; left: -350px; background: rgba(255, 77, 109, 0.95); color: white; padding: 15px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 9999; transition: 0.5s ease; max-width: 280px; text-align: right; font-size: 0.9rem; }
+        .love-note.show { left: 20px; }
+
+        .footer-credits { margin: 70px 0 20px 0; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 25px; font-size: 0.85rem; line-height: 2; opacity: 0.6; text-align: center; }
+        .devvra { font-weight: bold; color: var(--accent); font-size: 1rem; letter-spacing: 1px; }
+        .designer { font-family: 'Cairo', sans-serif; font-size: 0.95rem; font-weight: bold; color: var(--primary); }
+
+        @keyframes blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-gate">
+        <div class="gate-card">
+            <h2>Ahmed & His Queen</h2>
+            <p>سوا سوا ع الموت</p>
+            <input type="password" id="gatePass" placeholder="ادخل الباسورد">
+            <button class="gate-btn" onclick="verifyGate()">دخول لعالمنا 🔒</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="intro-text">سوا سوا ع الموت 😍</div>
+
+        <div class="couple-frame">
+            <img src="ahmed.jpg" alt="Ahmed">
+            <div class="frame-center" id="frameText">معاً وأبداً</div>
+            <img src="logy.jpg" alt="Wife">
+        </div>
+
+        <div class="timer-section">
+            <h3 style="margin-top:0; color:#ffb3c1; font-size: 1.1rem;">الوقت الذي عشناه معاً منذ تاريخ 2/3/2026</h3>
+            <div class="timer-grid">
+                <div class="time-box"><span class="num" id="t-days">0</span><span class="lbl">يوم</span></div>
+                <div class="time-box"><span class="num" id="t-hours">0</span><span class="lbl">ساعة</span></div>
+                <div class="time-box"><span class="num" id="t-mins">0</span><span class="lbl">دقيقة</span></div>
+            </div>
+            <div style="margin-top: 15px; font-weight: bold; font-size: 1.4rem; color: var(--primary);" id="t-secs">0 ثانية</div>
+        </div>
+
+        <div class="video-wrapper">
+            <video id="storyVideo" playsinline>
+                <source src="video1.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div class="story-section">
+            <div class="story-header">🎬 فصول حكايتنا: كيف بدأت النبضة الأولى؟</div>
+            <div class="story-body" id="storyBody"></div>
+            <div id="final-love-message"></div>
+        </div>
+
+        <button class="next-page-btn" id="toEidBtn" onclick="switchToEidPage()">اضغطي هنا لفتح رسالة العيد لكي 💌</button>
+
+        <div class="footer-credits">
+            <div>تم التصميم بواسطة تيم: <span class="devvra">Devvra</span></div>
+            <div>Web Developer: <span class="designer">Ahmed Abdallah</span></div>
+        </div>
+    </div>
+
+    <div id="eid-page">
+        <div class="intro-text">النهارده العيد ❤️</div>
+        
+        <div class="eid-scroll-container">
+            <div class="eid-title">💌 رسالتي لكي في أول يوم العيد</div>
+            <div id="typing-box"></div><span class="cursor" id="eidCursor"></span>
+        </div>
+
+        <div class="eidiya-section">
+            <h3 style="color: var(--primary);">العيدية السرية بالداخل 🎁</h3>
+            <p style="font-size: 0.85rem; color: #aaa;">اضغطي على الصورة مع الاستمرار لتتضح الرؤية!</p>
+            <div class="gift-box" onmousedown="revealGift()" onmouseup="hideGift()" ontouchstart="revealGift()" ontouchend="hideGift()">
+                <img src="eid_gift.jpg" alt="Eidiya" class="gift-img" id="giftImg">
+                <div class="gift-overlay" id="giftOverlay">اضغطي هنا بشكل مطول 🔎</div>
+            </div>
+        </div>
+
+        <div class="intro-text" style="margin-top: 40px;">سوا سوا ع الموت 😍</div>
+
+        <div class="footer-credits">
+            <div>تم التصميم بواسطة تيم: <span class="devvra">Devvra</span></div>
+            <div>Web Developer: <span class="designer">Ahmed Abdallah</span></div>
+        </div>
+    </div>
+
+    <div id="loveNotification" class="love-note"></div>
+
+    <audio id="bgSong1" preload="auto">
+        <source src="song1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="bgSong2" preload="auto">
+        <source src="song2.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const storyScript = [
+            { className: 'ahmed', name: 'أحمد', text: "بقولك يا بت" },
+            { className: 'logy', name: 'مراتي ❤️', text: "إيه يا زفت" },
+            { className: 'ahmed', name: 'أحمد', text: "بحبك" },
+            { className: 'logy', name: 'مراتي ❤️', text: "ما أنا عارفة" },
+            { className: 'ahmed', name: 'أحمد', text: "بحبك بجد على فكرة" },
+            { className: 'logy', name: 'مراتي ❤️', text: "عارفة والله" },
+            { className: 'ahmed', name: 'أحمد', text: "يا كل دنيتي" },
+            { className: 'logy', name: 'مراتي ❤️', text: "قلبها" },
+            { className: 'ahmed', name: 'أحمد', text: "أنا حبيتك وعاوزين نخلي علاقتنا تكون متقدمة عن كدا" },
+            { className: 'logy', name: 'مراتي ❤️', text: "امممم" },
+            { className: 'ahmed', name: 'أحمد', text: "طب إيه؟" },
+            { className: 'logy', name: 'مراتي ❤️', text: "طيب استني ثواني وجاية" },
+            { className: 'ahmed', name: 'أحمد', text: "فل" },
+            { className: 'logy', name: 'مراتي ❤️', text: "جيت" },
+            { className: 'ahmed', name: 'أحمد', text: "نورتي يا قلبي" },
+            { className: 'logy', name: 'مراتي ❤️', text: "ما أنا عارفة" },
+            { className: 'ahmed', name: 'أحمد', text: "رخمة" },
+            { className: 'logy', name: 'مراتي ❤️', text: "اننننننن" },
+            { className: 'ahmed', name: 'أحمد', text: "فكرتي؟" },
+            { className: 'logy', name: 'مراتي ❤️', text: "آه" },
+            { className: 'ahmed', name: 'أحمد', text: "إيه رأيك؟" },
+            { className: 'logy', name: 'مراتي ❤️', text: "أنا مش عارفة والله بس أنا برضه حسيت بمشاعر.. قلت عشان قريب مني وكدا.. بس أنا كمان بحبك وكنت عاوزه أقولك بس خفت وسكت" },
+            { className: 'ahmed', name: 'أحمد', text: "طب كويس أنا صارحتك اهو" },
+            { className: 'logy', name: 'مراتي ❤️', text: "بس آخرة الحب دا إيه؟" },
+            { className: 'ahmed', name: 'أحمد', text: "جواز" },
+            { className: 'logy', name: 'مراتي ❤️', text: "وإنت فاكر إن بابا هيطلعني بره؟" },
+            { className: 'ahmed', name: 'أحمد', text: "طول ما ربنا معانا مش هنخاف وهنكون من نصيب بعض إن شاء الله" },
+            { className: 'logy', name: 'مراتي ❤️', text: "امممم" },
+            { className: 'ahmed', name: 'أحمد', text: "اسألي تاني" },
+            { className: 'logy', name: 'مراتي ❤️', text: "وإنت حبيتني امتى؟" },
+            { className: 'ahmed', name: 'أحمد', text: "من أول فترة كلمتك فيها.. وإنتِ لما قفلتي معايا كنت حبيتك بس مرضتش أقول برضه.. بس اتجذبت ليكي وإنتِ قلبك أبيض تستاهلي حد يخاف عليكي مش يلعب بيكي، وأنا هحاول أكون قد ثقتك إن شاء الله وأكون الشخص دا" },
+            { className: 'logy', name: 'مراتي ❤️', text: "اممم.. موافقة يا زفت 🙈" },
+            { className: 'ahmed', name: 'أحمد', text: "قلب الزفت ❤️" }
+        ];
+
+        const finalTouchText = "ومن اليوم دا.. وأنتِ بقيتي أحسن وأنضف حد دخل حياتي.. بحبك مووووت، سوا سوا ع الموت دايماً وأبداً يا كل دنيتي 😍💍";
+
+        const eidLongText = `بما إن العيد قرب 🌙 وع كل الناس فرحانة ومبسوطة 👫 بس فرحتي أنا مش زيهم فرحتي ليها اسم واحد هو انتي 💋💕 انتي اللي كل حاجة في حياتي بتتغير لمجرد بس إني اسمع صوتك 📞 العيد بقى بالنسبالي مش يومين بيتكرروا كل سنة لا بقى انتي هو العيد نفسه 😍 بقى كل لحظة معاكي فيها معنى مختلف للحب ❤️ كل كلمة منك بتحسسني إني عايش في حلم 💤 كل ضحكة منك بتنسي قلبي التعب 👑 كل نظرة منك بتقولي إنك جاية عشان تسعديني 🥺 ومهما حاولت أوصفك مش هعرف أوفيك حقك 🔐 العيد وانتي جنبي بقى أحلى من كل الكلام اللي بيتقال... بقى العيد يعني أول رسالة منك وأنا لسه صاحي من النوم 📱 بقى العيد يعني صوتك وانتي بتقوليلي كل سنة وانت طيب ❤️ بقى العيد يعني صورتك اللي بشوفها وبضحك من غير سبب 📸 بقى العيد لما افتكر إنك ليا وبس 🫀 لما أقول لنفسي إن دي البنت اللي بدعيلها كل يوم وربنا رزقني بيها 🙏 انتي أجمل رزق جالي في حياتي 🥰 انتي هديتي اللي ما تتقدرش بمال 💎 انتي الفرحة اللي ما كنتش اتخيل إنها تبقى حقيقية 😭 وانتي في حياتي أنا مش محتاج لا عيدية 💸 ولا خروجات فخمة 🚗 ولا هدوم جديدة 👗 كفاية بس إنك بتقوليلي بحبك 🗣️ وقلبي بيرقص من الفرحة 💃 كفاية نظرتك اللي فيها حب الكون كله 🌍 كفاية ضحكتك اللي بتطمني إني مش لوحدي 🤝 العيد مع الناس بيبقى تجمع ولبس ومكالمات وتهاني 🗣️ بس معاك انتي العيد بيبقى سكون وطمأنينة وحب ورقا 🔥 معاك العيد مفيش دوشة فيه هدوء صوتك وكلماتك اللي بتطبطب على قلبي 🤍 الناس بتستنى العيد عشان تفرح 🎉 بس أنا بستناه عشان عيشه معاكي 🥺 عشان أقعد افتكر كل تفاصيلك الحلوة وأقول لنفسي إزاي ربنا إداني ملاك زيك 👼 عشان أقعد أبص في صورك واتخيلك جنبي ونتفرج على العيد سوا 🎇 عشان أغمض عيني وأشوفك لابة لبس العيد وضحكتك منورة الدنيا 🌅 انتي مش بس فرحة العيد انتي كل حاجة حلوة فيه انتي الدعوة اللي اتمنيتها من قلبي وربنا حققها 🤲 انتي الأمان وسط كل الخوف 🛡️ انتي الطبطبة وسط كل الحزن 🥺 كل سنة وانتي حبيبتي ❤️ كل سنة وانتي بخير وراحة بال 😉 كل سنة وانتي ضحكتك بالدنيا  كل سنة وانتي جنبي يا أحلى ما في الكون 🪐 كل سنة وانتي سبب فرحتي وأماني وأحلامي 💖 كل سنة وانتي أحلى حاجة حصلتلي 💕 كل سنة وانتي روحي اللي بعيش بيها 💞 كل سنة وانتي سبب قوتي وضعفي في نفس الوقت 🥺 انتي الحنية اللي ما لقيتهاش في حد تاني 🤍 انتي الحضن اللي في كلامه حياة وأمل 🫂 انتي البسمة اللي بتنورني وأنا مضايق 😔 انتي كل اللحظات الحلوة 🌸 أنا مش عايز هدايا 🎁 مش عايز سفر أو فسح ✈️ كل اللي عايزه إنك تفضلي جنبي على طول 🤝 إنك تفضلي بتحبيني بنفس الحنية دي 🥺 إنك تفضلي تقوليلي كلامك اللي بيرجعني للحياة 💬 مش مهم عدد الأيام ولا شكلها المهم إنك تكوني فيها ❤️ مش مهم لبس العيد ولا خروجاته المهم انتي تقوليلي بحبك كل شوية 💋 وتفضلي في قلبي دايماً 💖 لأنك انتي قلبي كله 🫀 العيد مبيكملش غير بوجودك 🥺 والفرحة ببتكملش غير بصوتك 😍 والضحكة مابتكملش غير لما أشوفك بتضحكي  ومهما اتكلمت مش هعرف أقولك إنك قد إيه غالية عليا 👑 ولا قد إيه وجودك هو أعظم حاجة حصلتلي 🏆 العيد من غيرك ملوش طعم 😔 بس معاك انتي كل لحظة بتتحول لعيد 🕊️ كل ثانية بتتحول لحضن دافي 🥰 وكل كلمة منك بتخليني أعيش 💞 انتي المعنى الحقيقي للفرحة 🥰 انتي العيد اللي بستناه كل لحظة مش كل سنة 🤲 في كل سنة وانتي كل حاجة حلوة 😉 كل سنة وانتي بخير وفرحة وسعادة ما تتوصفش 🥰 كل سنة وانتي رزقي الحلو 💗 كل سنة وانتي طيبتي وأماني ونوري 🤍 كل سنة وانتي ضحكة العيد اللي بستناها من السنة للسنة 🌸 انتي قلبي اللي بيكمل بيك 💞 انتي الحب اللي مفيش زيه 💑 انتي الحكاية اللي ببدأها كل يوم من جديد 📖 وكأني أول مرة أشوفك 🫂 بحبك 💖💍🌸✨
+
+Zoz`;
+
+        const popupTexts = [
+            "انتي رزقي الحلو في الدنيا دي يا مراتي 💍",
+            "ضحكتك هي اللي بتنور يومي كله 🌟",
+            "كل ثانية معاكي هي عُمر كامل وجديد ❤️",
+            "أنا بحبك اوي ياقلب بابا ونور عينه 👑"
+        ];
+
+        function verifyGate() {
+            const passInput = document.getElementById('gatePass').value;
+            if (passInput === "2/3/2026") {
+                
+                // الحــــــــل الجذري لمشكلة الصــــوت:
+                // هنا بنعمل خديعة برمجية للمتصفح أول ما المستخدم يضغط على الزرار، بنعمل Play و Pause سريع جداً للأغاني
+                // الحركة دي بتلغي حظر الصوت التلقائي (Audio Context Unlock) وبتخليهم جاهزين يشتغلوا بعد كدا براحتهم.
+                const s1 = document.getElementById('bgSong1');
+                const s2 = document.getElementById('bgSong2');
+                s1.play().then(() => { s1.pause(); s1.currentTime = 0; }).catch(e => console.log("Audio unlock check"));
+                s2.play().then(() => { s2.pause(); s2.currentTime = 0; }).catch(e => console.log("Audio unlock check"));
+
+                const gate = document.getElementById('login-gate');
+                gate.style.opacity = '0';
+                setTimeout(() => {
+                    gate.style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    initSequence(); 
+                }, 1000);
+            } else {
+                alert("الباسورد غير صحيح.. ركزي وافتكري تاريخ يومنا المميز ❤️");
+            }
+        }
+
+        function initSequence() {
+            const videoElement = document.getElementById('storyVideo');
+            const song1 = document.getElementById('bgSong1');
+            const song2 = document.getElementById('bgSong2');
+            let currentVideo = 1;
+
+            videoElement.play().catch(error => {
+                // لو المتصفح لسه معترض على الفيديو، بنشغله مكتوم وبسرعة الصوت هيرجع يفتح
+                videoElement.muted = true;
+                videoElement.play();
+            });
+
+            videoElement.onended = function() {
+                if (currentVideo === 1) {
+                    currentVideo = 2;
+                    videoElement.src = "video2.mp4";
+                    videoElement.load();
+                    videoElement.play().catch(e => {
+                        videoElement.muted = true;
+                        videoElement.play();
+                    });
+                } else if (currentVideo === 2) {
+                    videoElement.style.display = 'none'; 
+                    
+                    // هنا الأغنية الأولى هتشتغل 100% وبأعلى صوت لأننا فكينا الحظر في البداية
+                    song1.volume = 1.0;
+                    song1.play().catch(e => console.log("خطأ في تشغيل الأغنية الأولى:", e));
+                    
+                    startStorySymphony();
+                    startLoveNotes();
+                }
+            };
+
+            song1.onended = function() {
+                song2.volume = 1.0;
+                song2.play().catch(e => console.log("خطأ في تشغيل الأغنية الثانية:", e));
+            };
+            
+            startLiveTimer();
+            animateFrameText();
+        }
+
+        function animateFrameText() {
+            const texts = ["حبيبتي", "عشقي", "سندي", "مراتي ❤️"];
+            let idx = 0;
+            setInterval(() => {
+                document.getElementById('frameText').innerText = texts[idx];
+                idx = (idx + 1) % texts.length;
+            }, 3000);
+        }
+
+        function startLiveTimer() {
+            const anniversary = new Date("March 2, 2026 00:00:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const diff = now - anniversary;
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('t-days').innerText = days;
+                document.getElementById('t-hours').innerText = hours;
+                document.getElementById('t-mins').innerText = minutes;
+                document.getElementById('t-secs').innerText = seconds + " ثانية";
+            }, 1000);
+        }
+
+        function startStorySymphony() {
+            const body = document.getElementById('storyBody');
+            let lineIdx = 0;
+
+            function appendLine() {
+                if (lineIdx < storyScript.length) {
+                    const data = storyScript[lineIdx];
+                    const div = document.createElement('div');
+                    div.className = `story-line ${data.className}`;
+                    div.innerHTML = `<span class="sender-name">${data.name}</span><div>${data.text}</div>`;
+                    body.appendChild(div);
+
+                    setTimeout(() => { div.classList.add('show'); body.scrollTop = body.scrollHeight; }, 50);
+
+                    lineIdx++;
+                    setTimeout(appendLine, 3500); 
+                } else {
+                    const finalMsg = document.getElementById('final-love-message');
+                    finalMsg.style.display = 'block';
+                    finalMsg.innerText = finalTouchText;
+                    body.scrollTop = body.scrollHeight;
+                    
+                    document.getElementById('toEidBtn').style.display = 'block';
+                }
+            }
+            appendLine();
+        }
+
+        function switchToEidPage() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('eid-page').style.display = 'block';
+            window.scrollTo(0, 0);
+            startEidTypewriter();
+        }
+
+        function startEidTypewriter() {
+            const box = document.getElementById('typing-box');
+            let charIdx = 0;
+            const typingSpeed = 110; 
+
+            function typeChar() {
+                if (charIdx < eidLongText.length) {
+                    box.textContent += eidLongText.charAt(charIdx);
+                    charIdx++;
+                    
+                    if (charIdx % 15 === 0) {
+                        window.scrollTo(0, document.body.scrollHeight);
+                    }
+                    
+                    setTimeout(typeChar, typingSpeed);
+                } else {
+                    document.getElementById('eidCursor').style.display = 'none'; 
+                }
+            }
+            typeChar();
+        }
+
+        function revealGift() {
+            document.getElementById('giftImg').classList.add('clear');
+            document.getElementById('giftOverlay').classList.add('hide');
+        }
+        function hideGift() {
+            document.getElementById('giftImg').classList.remove('clear');
+            document.getElementById('giftOverlay').classList.remove('hide');
+        }
+
+        function startLoveNotes() {
+            const popup = document.getElementById('loveNotification');
+            let noteIdx = 0;
+            setInterval(() => {
+                popup.innerText = popupTexts[noteIdx];
+                popup.classList.add('show');
+                setTimeout(() => { popup.classList.remove('show'); }, 6000);
+                noteIdx = (noteIdx + 1) % popupTexts.length;
+            }, 25000);
+        }
+    </script>
+</body>
+</html>
